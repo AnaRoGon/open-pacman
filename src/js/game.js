@@ -63,6 +63,14 @@ function aligned( v ) {
   return Math.abs( v - Math.round( v ) ) < 1e-3;
 }
 
+// Snap defensivo: redondea cada eje al entero mas cercano cuando la
+// distancia fraccional es <= tol (velocidad del paso). Recaptura la
+// alineacion perdida por velocidades que no dividen 1 (p. ej. 0.075).
+function snapToGrid( g, tol ) {
+  if ( Math.abs( g.x - Math.round( g.x ) ) <= tol ) g.x = Math.round( g.x );
+  if ( Math.abs( g.y - Math.round( g.y ) ) <= tol ) g.y = Math.round( g.y );
+}
+
 // Una celda es muro para el actor dado?
 //   pacman: bloqueado por pared (1) y puerta (3)
 //   ghost:  bloqueado solo por pared (1)
