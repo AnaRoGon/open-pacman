@@ -79,6 +79,34 @@ function drawDots( ctx, grid ) {
   }
 }
 
+// Estrella de 5 puntas: 10 vertices alternando radio exterior/interior.
+function drawStar( ctx, cx, cy, outerR, innerR, rot ) {
+  ctx.beginPath();
+  for ( let i = 0; i < 10; i++ ) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = rot + ( Math.PI / 5 ) * i - Math.PI / 2;
+    const px = cx + r * Math.cos( a );
+    const py = cy + r * Math.sin( a );
+    if ( i === 0 ) ctx.moveTo( px, py );
+    else ctx.lineTo( px, py );
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+// Power pellets (tile 4): estrella dorada rotando y parpadeante.
+function drawPowerPellets( ctx, grid, frame ) {
+  ctx.fillStyle = '#ffd700';
+  for ( let y = 0; y < grid.length; y++ ) {
+    for ( let x = 0; x < grid[ 0 ].length; x++ ) {
+      if ( grid[ y ][ x ] !== 4 ) continue;
+      if ( frame % 30 >= 20 ) continue; // parpadeo: invisible los ultimos 10 de cada 30 frames
+      const { cx, cy } = cellCenter( x, y );
+      drawStar( ctx, cx, cy, 7, 3, frame * 0.05 );
+    }
+  }
+}
+
 function drawPacman( ctx, p, frame ) {
   const { cx, cy } = cellCenter( p.x, p.y );
   let rot = 0;
@@ -98,7 +126,7 @@ function drawPacman( ctx, p, frame ) {
   ctx.fill();
 }
 
-function drawGhost( ctx, g, color ) {
+function drawGhost( ctx, g, color, showBody = true ) {
   const { cx, cy } = cellCenter( g.x, g.y );
   const r = TILE / 2 - 1;
   const top = cy - r;
@@ -106,17 +134,19 @@ function drawGhost( ctx, g, color ) {
   const left = cx - r;
   const right = cx + r;
 
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc( cx, cy - 1, r, Math.PI, 0, false ); // cabeza
-  ctx.lineTo( right, bottom );
-  // falda ondulada (3 picos)
-  ctx.lineTo( right - r * 0.66, bottom - 4 );
-  ctx.lineTo( cx, bottom );
-  ctx.lineTo( left + r * 0.66, bottom - 4 );
-  ctx.lineTo( left, bottom );
-  ctx.closePath();
-  ctx.fill();
+  if ( showBody ) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc( cx, cy - 1, r, Math.PI, 0, false ); // cabeza
+    ctx.lineTo( right, bottom );
+    // falda ondulada (3 picos)
+    ctx.lineTo( right - r * 0.66, bottom - 4 );
+    ctx.lineTo( cx, bottom );
+    ctx.lineTo( left + r * 0.66, bottom - 4 );
+    ctx.lineTo( left, bottom );
+    ctx.closePath();
+    ctx.fill();
+  }
 
   // ojos mirando segun direccion
   const dir = DIRS[ g.dir ] || { x: 0, y: 0 };
@@ -151,6 +181,18 @@ const GHOST_COLOR_BY_KIND = {
   shy: '#ffb852',
 };
 
+// Popups flotantes de puntaje (texto blanco, ttl decrece en update).
+function drawPopups( ctx, popups ) {
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 12px "Courier New", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for ( const pop of popups ) {
+    const { cx, cy } = cellCenter( pop.x, pop.y );
+    ctx.fillText( pop.text, cx, cy );
+  }
+}
+
 function draw( ctx, game, frame ) {
   const grid = game.grid;
   const W = grid[ 0 ].length;
@@ -162,8 +204,18 @@ function draw( ctx, game, frame ) {
   drawWalls( ctx, grid );
   drawDoor( ctx, grid );
   drawDots( ctx, grid );
+  drawPowerPellets( ctx, grid, frame );
   drawPacman( ctx, game.pacman, frame );
-  game.ghosts.forEach( ( g ) => drawGhost( ctx, g, GHOST_COLOR_BY_KIND[ g.kind ] || '#ff0000' ) );
+  game.ghosts.forEach( ( g ) => {
+    if ( g.returning ) {
+      drawGhost( ctx, g, '', false ); // ojos sin cuerpo
+    } else if ( game.frightenedTimer > 0 ) {
+      drawGhost( ctx, g, '#2121de' ); // frightened: azul
+    } else {
+      drawGhost( ctx, g, GHOST_COLOR_BY_KIND[ g.kind ] || '#ff0000' );
+    }
+  } );
+  drawPopups( ctx, game.popups );
   drawHUD( ctx, game, W );
 }
 
