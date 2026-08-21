@@ -17,6 +17,11 @@ const KEY_DIR = {
 };
 
 document.addEventListener( 'keydown', ( e ) => {
+  // Tecla W: alterna el tema de color en cualquier estado del juego.
+  if ( e.key === 'w' || e.key === 'W' ) {
+    toggleTheme();
+    return;
+  }
   const dir = KEY_DIR[ e.key ];
   if ( !dir ) return;
   e.preventDefault();
