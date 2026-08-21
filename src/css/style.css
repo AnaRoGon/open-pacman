@@ -22,7 +22,7 @@ body {
 #game-wrap {
   position: relative;
   width: 560px;
-  height: 620px;
+  height: 648px;
 }
 
 #game {
@@ -80,16 +80,16 @@ body {
 /* Tema retro pastel: activado con la clase body.theme-pastel (tecla W). */
 
 body.theme-pastel {
-  background: #a97db5;
-  color: #3a2b47;
+  background: #3d2b4f;
+  color: #ffffb8;
 }
 
 body.theme-pastel #game {
-  background: #a97db5;
+  background: #3d2b4f;
 }
 
 body.theme-pastel #overlay {
-  background: rgba(58, 43, 71, 0.85);
+  background: rgba(61, 43, 79, 0.85);
 }
 
 body.theme-pastel #overlay h1 {
@@ -110,5 +110,5 @@ body.theme-pastel #overlay button {
 
 body.theme-pastel #overlay button:hover {
   background: #ffffb8;
-  color: #3a2b47;
+  color: #3d2b4f;
 }

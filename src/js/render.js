@@ -167,10 +167,14 @@ function drawHUD( ctx, game, W, theme ) {
   ctx.font = '14px "Courier New", monospace';
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
-  ctx.fillText( 'SCORE ' + game.score, 8, 4 );
+  ctx.fillText( 'SCORE ' + game.score, 8, 8 );
   ctx.textAlign = 'right';
-  ctx.fillText( 'VIDAS ' + game.lives, W * TILE - 8, 4 );
+  ctx.fillText( 'VIDAS ' + game.lives, W * TILE - 8, 8 );
 }
+
+// Offset vertical del laberinto: deja una franja superior para el HUD
+// (28 px) sin superponerlo con la pared superior del maze.
+const HUD_MARGIN = 28;
 
 const GHOST_EYE_WHITE = '#fff';
 const GHOST_EYE_PUPIL = '#0000bb';
@@ -194,7 +198,11 @@ function draw( ctx, game, frame ) {
   const theme = getTheme();
 
   ctx.fillStyle = theme.background;
-  ctx.fillRect( 0, 0, W * TILE, H * TILE );
+  ctx.fillRect( 0, 0, W * TILE, H * TILE + HUD_MARGIN );
+
+  // El laberinto se dibuja desplazado hacia abajo para dejar sitio al HUD.
+  ctx.save();
+  ctx.translate( 0, HUD_MARGIN );
 
   drawWalls( ctx, grid, theme );
   drawDoor( ctx, grid, theme );
@@ -211,6 +219,7 @@ function draw( ctx, game, frame ) {
     }
   } );
   drawPopups( ctx, game.popups, theme );
+  ctx.restore();
   drawHUD( ctx, game, W, theme );
 }
 
