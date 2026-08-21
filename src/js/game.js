@@ -180,8 +180,19 @@ function collides( a, b ) {
 }
 
 function update( game ) {
+  if ( game.state === 'playing' ) game.releaseClock++;
+
+  for ( const g of game.ghosts ) {
+    if ( !g.released && game.releaseClock >= g.releaseDelay ) {
+      g.released = true;
+      g.exiting = true;
+    }
+  }
+
   movePacman( game );
-  game.ghosts.forEach( ( g ) => moveGhost( game, g ) );
+  game.ghosts.forEach( ( g ) => {
+    if ( g.released ) moveGhost( game, g );
+  } );
 
   for ( const g of game.ghosts ) {
     if ( collides( game.pacman, g ) ) {
