@@ -254,6 +254,7 @@ function update( game ) {
   movePacman( game );
   game.ghosts.forEach( ( g ) => {
     if ( g.released ) moveGhost( game, g );
+    else idleGhost( g );
   } );
 
   for ( const g of game.ghosts ) {
