@@ -232,6 +232,7 @@ function moveGhost( game, g ) {
     const d = DIRS[ g.dir ];
     g.x += d.x * EYES_SPEED;
     g.y += d.y * EYES_SPEED;
+    snapToGrid( g, EYES_SPEED ); // defensivo: recaptura alineacion si cambian velocidad/origen
     wrapTunnel( g, width );
 
     // Llego al centro de la pen: revive y reutiliza la salida de la pen.
