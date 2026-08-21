@@ -39,6 +39,7 @@ function createGame() {
     ghosts: GHOST_STARTS.map( ( g ) => ( {
       x: g.x,
       y: g.y,
+      homeY: g.y,
       dir: 'up',
       speed: GHOST_SPEED,
       kind: g.kind,
