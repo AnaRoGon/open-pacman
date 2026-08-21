@@ -1,6 +1,6 @@
 # SPEC 05 — Modo de color retro pastel con tecla W
 
-> **Estado:** Draft
+> **Estado:** Approved
 > **Depende on:** —
 > **Fecha:** 2026-08-21
 > **Objetivo:** Agregar un segundo modo de color "retro pastel" al juego, alternado con la tecla W, sin tocar la lógica del juego.
@@ -26,15 +26,26 @@
 ```js
 // src/js/theme.js
 const PALETTES = {
-  classic: { /* colores actuales exactos: bg '#000', wall '#2121ff', door '#ffb8ff',
+  classic: {
+    /* colores actuales exactos: bg '#000', wall '#2121ff', door '#ffb8ff',
                dot '#ffb897', pellet '#ffd700', pacman '#ffff00', chaser '#ff0000',
                ambusher '#ffb8ff', patrol '#00ffff', shy '#ffb852', frightened '#2121de',
-               hud '#fff', popup '#fff' */ },
+               hud '#fff', popup '#fff' */
+  },
   pastel: {
-    background: '#a97db5', wall: '#d6ecff', door: '#ffc2df',
-    dot: '#ffdeb8', pellet: '#ffffb8', pacman: '#ffffb8',
-    chaser: '#ffb3ba', ambusher: '#ffc2df', patrol: '#b8e0ff', shy: '#ffdeb8',
-    frightened: '#b5e8c9', hud: '#3a2b47', popup: '#3a2b47',
+    background: "#a97db5",
+    wall: "#d6ecff",
+    door: "#ffc2df",
+    dot: "#ffdeb8",
+    pellet: "#ffffb8",
+    pacman: "#ffffb8",
+    chaser: "#ffb3ba",
+    ambusher: "#ffc2df",
+    patrol: "#b8e0ff",
+    shy: "#ffdeb8",
+    frightened: "#b5e8c9",
+    hud: "#3a2b47",
+    popup: "#3a2b47",
   },
 };
 ```
