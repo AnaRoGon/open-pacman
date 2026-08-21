@@ -76,3 +76,39 @@ body {
   background: #ff0;
   color: #000;
 }
+
+/* Tema retro pastel: activado con la clase body.theme-pastel (tecla W). */
+
+body.theme-pastel {
+  background: #a97db5;
+  color: #3a2b47;
+}
+
+body.theme-pastel #game {
+  background: #a97db5;
+}
+
+body.theme-pastel #overlay {
+  background: rgba(58, 43, 71, 0.85);
+}
+
+body.theme-pastel #overlay h1 {
+  color: #ffffb8;
+}
+
+body.theme-pastel #overlay h1.win  { color: #a8e6a3; }
+body.theme-pastel #overlay h1.lose { color: #ff9e9e; }
+
+body.theme-pastel #overlay p {
+  color: #d6ecff;
+}
+
+body.theme-pastel #overlay button {
+  color: #ffffb8;
+  border-color: #ffffb8;
+}
+
+body.theme-pastel #overlay button:hover {
+  background: #ffffb8;
+  color: #3a2b47;
+}
