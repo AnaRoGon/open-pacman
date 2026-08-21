@@ -50,6 +50,9 @@ function createGame() {
       wpIndex: 0,
     } ) ),
     releaseClock: 0,
+    frightenedTimer: 0, // frames restantes; >0 = frightened activo
+    comboIndex: 0,      // 0..3 -> 200/400/800/1600
+    popups: [],         // { x, y, text, ttl } — ttl arranca en 60
   };
 }
 
@@ -106,6 +109,13 @@ function movePacman( game ) {
       grid[ p.y ][ p.x ] = 0;
       game.score += 10;
       game.dotsRemaining--;
+    }
+    // Comer power pellet: activa frightened y reinicia el combo.
+    if ( grid[ p.y ][ p.x ] === 4 ) {
+      grid[ p.y ][ p.x ] = 0;
+      game.score += 50;
+      game.frightenedTimer = 360; // 6 s a 60 fps
+      game.comboIndex = 0;
     }
     // Si no puede seguir, se detiene en la celda.
     if ( !canMove( grid, p.x, p.y, p.dir, 'pacman' ) ) return;
