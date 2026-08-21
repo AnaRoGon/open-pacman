@@ -1,6 +1,6 @@
 # SPEC 04 — Snap defensivo de fantasmas frightened
 
-> **Estado:** Borrador
+> **Estado:** Approved
 > **Depende on:** SPEC 03
 > **Fecha:** 2026-08-21
 > **Objetivo:** Corregir la desalineación de los fantasmas en modo frightened (velocidad 0.075, que no divide 1) con un snap defensivo en `moveGhost` (`snapToGrid` con tolerancia ≤ velocidad), sin cambiar `FRIGHTENED_SPEED`.
@@ -58,10 +58,10 @@ Todos los pasos en `src/js/game.js`:
 
 ## Risks
 
-| Riesgo | Mitigación |
-| --- | --- |
-| Salto visual perceptible al snapear (≤ 1 paso: 0.075–0.2 celdas = 1.5–4 px) | Imperceptible a 60 fps; ocurre como mucho una vez cada ~13 frames en frightened |
-| Snap interfiere con la llegada de los ojos al centro `(13.5, 14)` | `tol = 0.2 < 0.5`: cerca del centro, `x ≈ 13.5` está a 0.5 de los enteros 13 y 14, así que el snap nunca dispara ahí; la detección de llegada (dist ≤ 0.5) queda intacta |
+| Riesgo                                                                                   | Mitigación                                                                                                                                                                                 |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Salto visual perceptible al snapear (≤ 1 paso: 0.075–0.2 celdas = 1.5–4 px)              | Imperceptible a 60 fps; ocurre como mucho una vez cada ~13 frames en frightened                                                                                                            |
+| Snap interfiere con la llegada de los ojos al centro `(13.5, 14)`                        | `tol = 0.2 < 0.5`: cerca del centro, `x ≈ 13.5` está a 0.5 de los enteros 13 y 14, así que el snap nunca dispara ahí; la detección de llegada (dist ≤ 0.5) queda intacta                   |
 | Fantasma frightened pasa por el centro de una celda (offset 0.5) sin que el snap dispare | Las posiciones desde una celda alineada son múltiplos de 0.075; con `tol = speed` el snap recaptura la alineación a más tardar ~13 frames después (0.075 × 13 = 0.975, a 0.025 del entero) |
 
 ## What is **not** in this spec
