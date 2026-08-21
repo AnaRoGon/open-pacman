@@ -291,7 +291,17 @@ function update( game ) {
   } );
 
   for ( const g of game.ghosts ) {
+    if ( g.returning ) continue; // ojos volviendo: no colisionan
     if ( collides( game.pacman, g ) ) {
+      if ( game.frightenedTimer > 0 ) {
+        // Fantasma comido: vuelve como ojos, suma al combo y muestra popup.
+        const points = 200 * Math.pow( 2, game.comboIndex );
+        g.returning = true;
+        game.score += points;
+        game.comboIndex = Math.min( game.comboIndex + 1, 3 );
+        game.popups.push( { x: g.x, y: g.y, text: '' + points, ttl: 60 } );
+        continue;
+      }
       game.lives--;
       if ( game.lives <= 0 ) {
         game.state = 'lost';
