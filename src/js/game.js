@@ -42,7 +42,11 @@ function createGame() {
       dir: 'up',
       speed: GHOST_SPEED,
       kind: g.kind,
+      released: false,
+      exiting: false,
+      wpIndex: 0,
     } ) ),
+    releaseClock: 0,
   };
 }
 
