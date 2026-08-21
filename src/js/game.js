@@ -12,6 +12,7 @@ const OPPOSITE = { left: 'right', right: 'left', up: 'down', down: 'up' };
 
 const PACMAN_SPEED = 0.125; // 1/8 celda/frame -> alinea cada 8 frames
 const GHOST_SPEED = 0.1;    // 1/10 celda/frame
+const IDLE_SPEED = 0.02;    // rebote de espera en la pen (ciclo ~0.85 s)
 
 // Crea una partida nueva. Copia MAZE (pristino) a game.grid para poder comer
 // dots sin destruir el original, y reiniciar.
@@ -39,6 +40,7 @@ function createGame() {
     ghosts: GHOST_STARTS.map( ( g ) => ( {
       x: g.x,
       y: g.y,
+      homeY: g.y,
       dir: 'up',
       speed: GHOST_SPEED,
       kind: g.kind,
@@ -181,17 +183,24 @@ function moveGhost( game, g ) {
   const grid = game.grid;
   const width = grid[ 0 ].length;
 
+  // Salida de la pen: sube desde cualquier y (fraccional inclusive) sin
+  // depender de alineacion. El trayecto pen->fila 11 es siempre
+  // transitable para fantasmas, por eso no se consulta canMove.
+  if ( g.exiting ) {
+    g.y -= g.speed;
+    if ( g.y <= 11 ) {
+      g.y = 11; // snap: retoma la IA alineado en la fila 11
+      g.x = Math.round( g.x );
+      g.exiting = false;
+    }
+    return;
+  }
+
   if ( aligned( g.x ) && aligned( g.y ) ) {
     g.x = Math.round( g.x );
     g.y = Math.round( g.y );
 
-    if ( g.exiting && g.y <= 11 ) g.exiting = false;
-
-    if ( g.exiting ) {
-      g.dir = 'up';
-    } else {
-      decideGhost( game, g );
-    }
+    decideGhost( game, g );
     if ( !canMove( grid, g.x, g.y, g.dir, 'ghost' ) ) return;
   }
 
@@ -199,6 +208,24 @@ function moveGhost( game, g ) {
   g.x += d.x * g.speed;
   g.y += d.y * g.speed;
   wrapTunnel( g, width );
+}
+
+// Fantasma en espera dentro de la pen: rebote vertical de ±0.25 celdas
+// alrededor de su fila de origen (homeY). Reutiliza g.dir para que el
+// render oriente los ojos arriba/abajo.
+function idleGhost( g ) {
+  const d = DIRS[ g.dir ];
+  g.y += d.y * IDLE_SPEED;
+
+  const top = g.homeY - 0.25;
+  const bottom = g.homeY + 0.25;
+  if ( g.y <= top ) {
+    g.y = top;
+    g.dir = 'down';
+  } else if ( g.y >= bottom ) {
+    g.y = bottom;
+    g.dir = 'up';
+  }
 }
 
 function resetPositions( game ) {
@@ -229,12 +256,14 @@ function update( game ) {
     if ( !g.released && game.releaseClock >= g.releaseDelay ) {
       g.released = true;
       g.exiting = true;
+      g.dir = 'up';
     }
   }
 
   movePacman( game );
   game.ghosts.forEach( ( g ) => {
     if ( g.released ) moveGhost( game, g );
+    else idleGhost( g );
   } );
 
   for ( const g of game.ghosts ) {
