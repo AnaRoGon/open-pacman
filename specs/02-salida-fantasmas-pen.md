@@ -1,6 +1,6 @@
 # SPEC 02 — Salida animada de los fantasmas de la pen
 
-> **Estado:** Borrador
+> **Estado:** Approved
 > **Depende on:** SPEC 01
 > **Fecha:** 2026-08-21
 > **Objetivo:** Los fantasmas esperan dentro de la pen rebotando verticalmente en lugar de quedarse congelados, y al ser liberados suben por la puerta hacia el laberinto.
@@ -71,10 +71,10 @@ Todos los pasos en `src/js/game.js`:
 
 ## Risks
 
-| Riesgo | Mitigación |
-| --- | --- |
-| Fantasma liberado desde y fraccional queda esperando alineación | Se fija `dir = 'up'` en el momento de la liberación (paso 4) |
-| Solapamiento visual entre fantasmas de la misma columna | Amplitud de rebote ±0,25 mantiene mínimo 0,5 celdas de separación |
+| Riesgo                                                          | Mitigación                                                        |
+| --------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Fantasma liberado desde y fraccional queda esperando alineación | Se fija `dir = 'up'` en el momento de la liberación (paso 4)      |
+| Solapamiento visual entre fantasmas de la misma columna         | Amplitud de rebote ±0,25 mantiene mínimo 0,5 celdas de separación |
 
 ## What is **not** in this spec
 
