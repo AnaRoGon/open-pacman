@@ -45,7 +45,7 @@ No hay nuevas estructuras globales ni cambios en `maze.js`.
 Todos los pasos en `src/js/game.js`:
 
 1. En `createGame()`, agregar `homeY: g.y` a cada fantasma del `.map()` sobre `GHOST_STARTS`. _Test manual: el juego carga sin errores (comportamiento idéntico al actual)._
-2. Nueva función `idleGhost( g )`: mueve `g.y` según `DIRS[g.dir].y * g.speed` e invierte `g.dir` entre 'up'/'down' al alcanzar los límites `g.homeY - 0.25` y `g.homeY + 0.25` (clamp al límite antes de invertir). _Test manual: al jugar, los 4 fantasmas rebotan dentro de la pen._
+2. Nueva función `idleGhost( g )`: mueve `g.y` según `DIRS[g.dir].y * IDLE_SPEED` (constante nueva, `0.02` celdas/frame — más lenta que `g.speed` para que la espera se lea natural, ciclo completo ~0.85 s) e invierte `g.dir` entre 'up'/'down' al alcanzar los límites `g.homeY - 0.25` y `g.homeY + 0.25` (clamp al límite antes de invertir). _Test manual: al jugar, los 4 fantasmas rebotan dentro de la pen._
 3. En `update()`, llamar `idleGhost( g )` para los fantasmas con `!g.released` (rama `else` del `forEach` existente). _Test manual: ningún fantasma sale de la pen antes de su delay._
 4. En el bloque de liberación de `update()`, al setear `released = true; exiting = true`, fijar también `g.dir = 'up'` para que suba desde su y fraccional sin esperar alineación. _Test manual: cada fantasma sale a los 0/2/4/6 s y retoma su IA al llegar a la fila 11._
 5. En `resetPositions()`, restaurar `g.dir = 'up'` (ya lo hace) y dejar `homeY` intacto (es constante por partida). _Test manual: tras perder una vida, los fantasmas vuelven a la pen y rebotan igual._
@@ -63,6 +63,7 @@ Todos los pasos en `src/js/game.js`:
 ## Decisions
 
 - **Yes:** rebote vertical de ±0,25 celdas (5 px) alrededor de la fila de origen. Evita solapamiento entre fantasmas de la misma columna (que distan 1 celda) y se lee como "espera" al estilo arcade.
+- **Yes:** velocidad del rebote con constante propia `IDLE_SPEED = 0.02` (no `g.speed`): más lenta y natural; con `g.speed` (0.1) el rebote se ve frenético. Ciclo completo ~0.85 s.
 - **No:** vagar aleatorio dentro de la pen. Exige lógica de colisión extra sin ganancia visual.
 - **Yes:** mantener posiciones iniciales y delays actuales (0/2/4/6 s). El problema reportado es la inmovilidad, no el timing.
 - **Yes:** reutilizar `g.dir` como dirección del rebote — el render ya orienta los ojos según `dir`, así miran arriba/abajo sin tocar `render.js`.

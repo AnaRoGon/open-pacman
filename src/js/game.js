@@ -12,6 +12,7 @@ const OPPOSITE = { left: 'right', right: 'left', up: 'down', down: 'up' };
 
 const PACMAN_SPEED = 0.125; // 1/8 celda/frame -> alinea cada 8 frames
 const GHOST_SPEED = 0.1;    // 1/10 celda/frame
+const IDLE_SPEED = 0.02;    // rebote de espera en la pen (ciclo ~0.85 s)
 
 // Crea una partida nueva. Copia MAZE (pristino) a game.grid para poder comer
 // dots sin destruir el original, y reiniciar.
@@ -207,7 +208,7 @@ function moveGhost( game, g ) {
 // render oriente los ojos arriba/abajo.
 function idleGhost( g ) {
   const d = DIRS[ g.dir ];
-  g.y += d.y * g.speed;
+  g.y += d.y * IDLE_SPEED;
 
   const top = g.homeY - 0.25;
   const bottom = g.homeY + 0.25;
