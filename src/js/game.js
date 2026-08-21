@@ -13,6 +13,7 @@ const OPPOSITE = { left: 'right', right: 'left', up: 'down', down: 'up' };
 const PACMAN_SPEED = 0.125; // 1/8 celda/frame -> alinea cada 8 frames
 const GHOST_SPEED = 0.1;    // 1/10 celda/frame
 const FRIGHTENED_SPEED = 0.075; // 75% de GHOST_SPEED
+const EYES_SPEED = 0.2;         // regreso de ojos a la pen
 const IDLE_SPEED = 0.02;    // rebote de espera en la pen (ciclo ~0.85 s)
 
 // Crea una partida nueva. Copia MAZE (pristino) a game.grid para poder comer
@@ -65,6 +66,7 @@ function aligned( v ) {
 // Una celda es muro para el actor dado?
 //   pacman: bloqueado por pared (1) y puerta (3)
 //   ghost:  bloqueado solo por pared (1)
+//   eyes:   igual que ghost — pasa la puerta (3) para entrar a la pen
 function isWall( grid, x, y, actor ) {
   if ( y < 0 || y >= grid.length ) return true;
   if ( x < 0 || x >= grid[ 0 ].length ) return true;
@@ -202,6 +204,38 @@ function moveGhost( game, g ) {
   const grid = game.grid;
   const width = grid[ 0 ].length;
 
+  // Ojos volviendo a la pen: greedy hacia el centro (13.5, 14), entra por la
+  // puerta (actor 'eyes' pasa el tile 3). Al llegar revive y sale de inmediato.
+  if ( g.returning ) {
+    if ( aligned( g.x ) && aligned( g.y ) ) {
+      g.x = Math.round( g.x );
+      g.y = Math.round( g.y );
+
+      const target = { x: 13.5, y: 14 }; // centro de la pen
+      const options = Object.keys( DIRS ).filter(
+        ( dir ) => dir !== OPPOSITE[ g.dir ] && canMove( grid, g.x, g.y, dir, 'eyes' )
+      );
+      // Sin salida (callejon): permitir el giro de 180.
+      const choices = options.length ? options : [ '' + OPPOSITE[ g.dir ] ];
+      g.dir = greedyDir( choices, g, target, true );
+      if ( !canMove( grid, g.x, g.y, g.dir, 'eyes' ) ) return;
+    }
+
+    const d = DIRS[ g.dir ];
+    g.x += d.x * EYES_SPEED;
+    g.y += d.y * EYES_SPEED;
+    wrapTunnel( g, width );
+
+    // Llego al centro de la pen: revive y reutiliza la salida de la pen.
+    if ( Math.abs( g.x - 13.5 ) + Math.abs( g.y - 14 ) <= 0.5 ) {
+      g.returning = false;
+      g.released = true;
+      g.exiting = true;
+      g.dir = 'up';
+    }
+    return;
+  }
+
   // Salida de la pen: sube desde cualquier y (fraccional inclusive) sin
   // depender de alineacion. El trayecto pen->fila 11 es siempre
   // transitable para fantasmas, por eso no se consulta canMove.
@@ -258,12 +292,15 @@ function resetPositions( game ) {
   p.dir = 'left';
   p.nextDir = null;
   game.releaseClock = 0;
+  game.frightenedTimer = 0;
+  game.popups = [];
   game.ghosts.forEach( ( g, i ) => {
     g.x = GHOST_STARTS[ i ].x;
     g.y = GHOST_STARTS[ i ].y;
     g.dir = 'up';
     g.released = false;
     g.exiting = false;
+    g.returning = false;
     g.wpIndex = 0;
   } );
 }
@@ -297,6 +334,9 @@ function update( game ) {
         // Fantasma comido: vuelve como ojos, suma al combo y muestra popup.
         const points = 200 * Math.pow( 2, game.comboIndex );
         g.returning = true;
+        // Snap a la celda: garantiza alineacion para los pasos de 0.2 de los ojos.
+        g.x = Math.round( g.x );
+        g.y = Math.round( g.y );
         game.score += points;
         game.comboIndex = Math.min( game.comboIndex + 1, 3 );
         game.popups.push( { x: g.x, y: g.y, text: '' + points, ttl: 60 } );
