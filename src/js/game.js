@@ -202,6 +202,24 @@ function moveGhost( game, g ) {
   wrapTunnel( g, width );
 }
 
+// Fantasma en espera dentro de la pen: rebote vertical de ±0.25 celdas
+// alrededor de su fila de origen (homeY). Reutiliza g.dir para que el
+// render oriente los ojos arriba/abajo.
+function idleGhost( g ) {
+  const d = DIRS[ g.dir ];
+  g.y += d.y * g.speed;
+
+  const top = g.homeY - 0.25;
+  const bottom = g.homeY + 0.25;
+  if ( g.y <= top ) {
+    g.y = top;
+    g.dir = 'down';
+  } else if ( g.y >= bottom ) {
+    g.y = bottom;
+    g.dir = 'up';
+  }
+}
+
 function resetPositions( game ) {
   const p = game.pacman;
   p.x = PACMAN_START.x;
