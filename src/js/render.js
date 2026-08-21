@@ -79,6 +79,34 @@ function drawDots( ctx, grid ) {
   }
 }
 
+// Estrella de 5 puntas: 10 vertices alternando radio exterior/interior.
+function drawStar( ctx, cx, cy, outerR, innerR, rot ) {
+  ctx.beginPath();
+  for ( let i = 0; i < 10; i++ ) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = rot + ( Math.PI / 5 ) * i - Math.PI / 2;
+    const px = cx + r * Math.cos( a );
+    const py = cy + r * Math.sin( a );
+    if ( i === 0 ) ctx.moveTo( px, py );
+    else ctx.lineTo( px, py );
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+// Power pellets (tile 4): estrella dorada rotando y parpadeante.
+function drawPowerPellets( ctx, grid, frame ) {
+  ctx.fillStyle = '#ffd700';
+  for ( let y = 0; y < grid.length; y++ ) {
+    for ( let x = 0; x < grid[ 0 ].length; x++ ) {
+      if ( grid[ y ][ x ] !== 4 ) continue;
+      if ( frame % 30 >= 20 ) continue; // parpadeo: invisible los ultimos 10 de cada 30 frames
+      const { cx, cy } = cellCenter( x, y );
+      drawStar( ctx, cx, cy, 7, 3, frame * 0.05 );
+    }
+  }
+}
+
 function drawPacman( ctx, p, frame ) {
   const { cx, cy } = cellCenter( p.x, p.y );
   let rot = 0;
@@ -162,6 +190,7 @@ function draw( ctx, game, frame ) {
   drawWalls( ctx, grid );
   drawDoor( ctx, grid );
   drawDots( ctx, grid );
+  drawPowerPellets( ctx, grid, frame );
   drawPacman( ctx, game.pacman, frame );
   game.ghosts.forEach( ( g ) => drawGhost( ctx, g, GHOST_COLOR_BY_KIND[ g.kind ] || '#ff0000' ) );
   drawHUD( ctx, game, W );
