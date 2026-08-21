@@ -80,16 +80,16 @@ body {
 /* Tema retro pastel: activado con la clase body.theme-pastel (tecla W). */
 
 body.theme-pastel {
-  background: #3d2b4f;
+  background: #2a1d38;
   color: #ffffb8;
 }
 
 body.theme-pastel #game {
-  background: #3d2b4f;
+  background: #2a1d38;
 }
 
 body.theme-pastel #overlay {
-  background: rgba(61, 43, 79, 0.85);
+  background: rgba(42, 29, 56, 0.85);
 }
 
 body.theme-pastel #overlay h1 {
@@ -110,5 +110,5 @@ body.theme-pastel #overlay button {
 
 body.theme-pastel #overlay button:hover {
   background: #ffffb8;
-  color: #3d2b4f;
+  color: #2a1d38;
 }

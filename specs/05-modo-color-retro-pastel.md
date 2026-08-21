@@ -33,26 +33,26 @@ const PALETTES = {
                hud '#fff', popup '#fff' */
   },
   pastel: {
-    background: "#a97db5",
-    wall: "#d6ecff",
+    background: "#2a1d38",
+    wall: "#ffdeb8",
     door: "#ffc2df",
-    dot: "#ffdeb8",
-    pellet: "#ffffb8",
+    dot: "#d6ecff",
+    pellet: "#6fd6ff",
     pacman: "#ffffb8",
-    chaser: "#ffb3ba",
-    ambusher: "#ffc2df",
-    patrol: "#b8e0ff",
-    shy: "#ffdeb8",
-    frightened: "#b5e8c9",
-    hud: "#3a2b47",
-    popup: "#3a2b47",
+    chaser: "#ff8a95",
+    ambusher: "#ff9fce",
+    patrol: "#7cc4ff",
+    shy: "#ffc98a",
+    frightened: "#8db600",
+    hud: "#ffffb8",
+    popup: "#ffffb8",
   },
 };
 ```
 
 Estado: variable de tema actual (`'classic'` por defecto) + clase CSS `theme-pastel` en `<body>` para la página.
 
-La paleta pastel se basa en "Dreamy Pastel Bliss" (colormagic.app): sundown `#ffb3ba`, frangipani `#ffdeb8`, portafino `#ffffb8`, french pass `#b8e0ff`, cotton candy `#ffc2df`, con fondo `#a97db5` elegido por el usuario.
+La paleta pastel se basa en "Dreamy Pastel Bliss" (colormagic.app): sundown `#ffb3ba`, frangipani `#ffdeb8`, portafino `#ffffb8`, french pass `#b8e0ff`, cotton candy `#ffc2df`, con fondo morado muy oscuro `#2a1d38` para contrastar con los elementos pastel. Paredes y dots con colores intercambiados (paredes `#ffdeb8`, dots `#d6ecff`) para que el cambio de modo sea más evidente. Fantasmas con versiones más saturadas de los tonos pastel (`#ff8a95`, `#ff9fce`, `#7cc4ff`, `#ffc98a`) para destacar sobre el fondo oscuro. Pellets (estrellas) en cian `#6fd6ff` y frightened en verde manzana `#8db600`.
 
 ## Implementation plan
 
@@ -65,7 +65,7 @@ La paleta pastel se basa en "Dreamy Pastel Bliss" (colormagic.app): sundown `#ff
 
 - [ ] La página carga sin errores de consola y con el aspecto clásico idéntico al actual.
 - [ ] Pulsar W cambia a pastel en cualquier estado (inicio, jugando, ganado, perdido); pulsar W de nuevo vuelve a clásico.
-- [ ] En pastel: fondo `#a97db5`, paredes `#d6ecff`, Pac-Man y pellets `#ffffb8`, dots `#ffdeb8`, fantasmas `#ffb3ba`/`#ffc2df`/`#b8e0ff`/`#ffdeb8`, frightened `#b5e8c9`, GANASTE verde pastel y PERDISTE rojo pastel.
+- [ ] En pastel: fondo `#2a1d38`, paredes `#ffdeb8`, Pac-Man `#ffffb8`, pellets (estrellas) `#6fd6ff`, dots `#d6ecff`, fantasmas `#ff8a95`/`#ff9fce`/`#7cc4ff`/`#ffc98a`, frightened `#8db600`, GANASTE verde pastel y PERDISTE rojo pastel.
 - [ ] Ningún cambio en movimiento, puntaje, vidas, colisiones ni estados del juego.
 - [ ] Recargar la página siempre arranca en modo clásico.
 
@@ -74,8 +74,8 @@ La paleta pastel se basa en "Dreamy Pastel Bliss" (colormagic.app): sundown `#ff
 - **Sí:** tecla W activa siempre (cualquier estado). Es un cambio visual reversible y sin riesgo.
 - **Sí:** sin persistencia. El modo clásico como default en cada carga es el comportamiento menos sorpresivo.
 - **Sí:** archivo nuevo `theme.js` con registro extensible por nombre. Permite sumar temas futuros sin refactor.
-- **Sí:** paredes pastel en tinte `#d6ecff` en lugar de french pass puro. Evita que el fantasma patrol (`#b8e0ff`) se camufle contra las paredes.
-- **Sí:** frightened en menta `#b5e8c9`. Matiz no usado por otros elementos y visible sobre el fondo púrpura.
+- **Sí:** paredes y dots con colores intercambiados respecto a la propuesta inicial (paredes frangipani `#ffdeb8`, dots tinte azul `#d6ecff`). Hace el cambio de modo más evidente y evita que el fantasma patrol (`#b8e0ff`) se camufle contra las paredes.
+- **Sí:** frightened en verde manzana `#8db600`. Matiz no usado por otros elementos y visible sobre el fondo púrpura oscuro.
 - **Sí:** página re-coloreada vía clase `body.theme-pastel` + reglas CSS, no inline styles.
 - **No:** localStorage, selector visual en pantalla, indicador de tema activo. Fuera de alcance.
 
