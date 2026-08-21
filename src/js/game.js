@@ -1,6 +1,6 @@
 // game.js
 // Estado y reglas. Depende de globals de maze.js: MAZE, TUNNEL_ROW,
-// PACMAN_START, GHOST_STARTS.
+// PACMAN_START, GHOST_STARTS, PATROL_WAYPOINTS.
 
 const DIRS = {
   left: { x: -1, y: 0 },
@@ -42,7 +42,12 @@ function createGame() {
       dir: 'up',
       speed: GHOST_SPEED,
       kind: g.kind,
+      releaseDelay: g.releaseDelay,
+      released: false,
+      exiting: false,
+      wpIndex: 0,
     } ) ),
+    releaseClock: 0,
   };
 }
 
@@ -110,6 +115,22 @@ function movePacman( game ) {
   wrapTunnel( p, width );
 }
 
+function greedyDir( choices, g, target, minimize ) {
+  let best = choices[ 0 ];
+  let bestDist = minimize ? Infinity : -Infinity;
+  for ( const dir of choices ) {
+    const d = DIRS[ dir ];
+    const nx = g.x + d.x;
+    const ny = g.y + d.y;
+    const dist = Math.abs( nx - target.x ) + Math.abs( ny - target.y );
+    if ( minimize ? dist < bestDist : dist > bestDist ) {
+      bestDist = dist;
+      best = dir;
+    }
+  }
+  return best;
+}
+
 function decideGhost( game, g ) {
   const grid = game.grid;
   const p = game.pacman;
@@ -120,24 +141,39 @@ function decideGhost( game, g ) {
   // Sin salida (callejon): permitir el giro de 180.
   const choices = options.length ? options : [ '' + OPPOSITE[ g.dir ] ];
 
-  if ( g.kind === 'hunter' ) {
-    const px = Math.round( p.x );
-    const py = Math.round( p.y );
-    let best = choices[ 0 ];
-    let bestDist = Infinity;
-    for ( const dir of choices ) {
-      const d = DIRS[ dir ];
-      const nx = g.x + d.x;
-      const ny = g.y + d.y;
-      const dist = Math.abs( nx - px ) + Math.abs( ny - py );
-      if ( dist < bestDist ) {
-        bestDist = dist;
-        best = dir;
-      }
+  let target;
+  switch ( g.kind ) {
+    case 'chaser':
+      target = { x: Math.round( p.x ), y: Math.round( p.y ) };
+      g.dir = greedyDir( choices, g, target, true );
+      break;
+    case 'ambusher': {
+      const pd = DIRS[ p.dir ];
+      target = { x: Math.round( p.x ) + pd.x * 4, y: Math.round( p.y ) + pd.y * 4 };
+      g.dir = greedyDir( choices, g, target, true );
+      break;
     }
-    g.dir = best;
-  } else {
-    g.dir = choices[ Math.floor( Math.random() * choices.length ) ];
+    case 'patrol': {
+      target = PATROL_WAYPOINTS[ g.wpIndex ];
+      if ( Math.abs( g.x - target.x ) + Math.abs( g.y - target.y ) <= 1 ) {
+        g.wpIndex = ( g.wpIndex + 1 ) % PATROL_WAYPOINTS.length;
+      }
+      g.dir = greedyDir( choices, g, target, true );
+      break;
+    }
+    case 'shy': {
+      const px = Math.round( p.x );
+      const py = Math.round( p.y );
+      if ( Math.abs( g.x - px ) + Math.abs( g.y - py ) <= 8 ) {
+        target = { x: px, y: py };
+        g.dir = greedyDir( choices, g, target, false );
+      } else {
+        g.dir = choices[ Math.floor( Math.random() * choices.length ) ];
+      }
+      break;
+    }
+    default:
+      g.dir = choices[ Math.floor( Math.random() * choices.length ) ];
   }
 }
 
@@ -148,7 +184,14 @@ function moveGhost( game, g ) {
   if ( aligned( g.x ) && aligned( g.y ) ) {
     g.x = Math.round( g.x );
     g.y = Math.round( g.y );
-    decideGhost( game, g );
+
+    if ( g.exiting && g.y <= 11 ) g.exiting = false;
+
+    if ( g.exiting ) {
+      g.dir = 'up';
+    } else {
+      decideGhost( game, g );
+    }
     if ( !canMove( grid, g.x, g.y, g.dir, 'ghost' ) ) return;
   }
 
@@ -164,10 +207,14 @@ function resetPositions( game ) {
   p.y = PACMAN_START.y;
   p.dir = 'left';
   p.nextDir = null;
+  game.releaseClock = 0;
   game.ghosts.forEach( ( g, i ) => {
     g.x = GHOST_STARTS[ i ].x;
     g.y = GHOST_STARTS[ i ].y;
     g.dir = 'up';
+    g.released = false;
+    g.exiting = false;
+    g.wpIndex = 0;
   } );
 }
 
@@ -176,8 +223,19 @@ function collides( a, b ) {
 }
 
 function update( game ) {
+  if ( game.state === 'playing' ) game.releaseClock++;
+
+  for ( const g of game.ghosts ) {
+    if ( !g.released && game.releaseClock >= g.releaseDelay ) {
+      g.released = true;
+      g.exiting = true;
+    }
+  }
+
   movePacman( game );
-  game.ghosts.forEach( ( g ) => moveGhost( game, g ) );
+  game.ghosts.forEach( ( g ) => {
+    if ( g.released ) moveGhost( game, g );
+  } );
 
   for ( const g of game.ghosts ) {
     if ( collides( game.pacman, g ) ) {
