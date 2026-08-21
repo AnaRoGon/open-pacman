@@ -47,7 +47,7 @@ Todos los pasos en `src/js/game.js`:
 1. En `createGame()`, agregar `homeY: g.y` a cada fantasma del `.map()` sobre `GHOST_STARTS`. _Test manual: el juego carga sin errores (comportamiento idéntico al actual)._
 2. Nueva función `idleGhost( g )`: mueve `g.y` según `DIRS[g.dir].y * IDLE_SPEED` (constante nueva, `0.02` celdas/frame — más lenta que `g.speed` para que la espera se lea natural, ciclo completo ~0.85 s) e invierte `g.dir` entre 'up'/'down' al alcanzar los límites `g.homeY - 0.25` y `g.homeY + 0.25` (clamp al límite antes de invertir). _Test manual: al jugar, los 4 fantasmas rebotan dentro de la pen._
 3. En `update()`, llamar `idleGhost( g )` para los fantasmas con `!g.released` (rama `else` del `forEach` existente). _Test manual: ningún fantasma sale de la pen antes de su delay._
-4. En el bloque de liberación de `update()`, al setear `released = true; exiting = true`, fijar también `g.dir = 'up'` para que suba desde su y fraccional sin esperar alineación. _Test manual: cada fantasma sale a los 0/2/4/6 s y retoma su IA al llegar a la fila 11._
+4. En el bloque de liberación de `update()`, al setear `released = true; exiting = true`, fijar también `g.dir = 'up'`. Además, en `moveGhost()`, manejar la salida **fuera** de la puerta de alineación: mientras `g.exiting`, el fantasma sube (`g.y -= g.speed`) desde cualquier `y` — fraccional inclusive — sin consultar `canMove` (el trayecto pen→fila 11 es siempre transitable para fantasmas); al llegar a `y <= 11` hace snap (`y = 11`, `x = Math.round(x)`), apaga `exiting` y retoma la IA alineado. _Motivo: con `IDLE_SPEED = 0.02` la `y` de liberación es fraccional en una grilla distinta a `g.speed`, por lo que el fantasma nunca alineaba y atravesaba paredes hasta salir del tablero._ _Test manual: cada fantasma sale a los 0/2/4/6 s y retoma su IA al llegar a la fila 11._
 5. En `resetPositions()`, restaurar `g.dir = 'up'` (ya lo hace) y dejar `homeY` intacto (es constante por partida). _Test manual: tras perder una vida, los fantasmas vuelven a la pen y rebotan igual._
 
 ## Acceptance criteria
@@ -74,7 +74,8 @@ Todos los pasos en `src/js/game.js`:
 
 | Riesgo                                                          | Mitigación                                                        |
 | --------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Fantasma liberado desde y fraccional queda esperando alineación | Se fija `dir = 'up'` en el momento de la liberación (paso 4)      |
+| Fantasma liberado desde y fraccional queda esperando alineación | La salida no depende de alineación: `moveGhost` sube desde cualquier `y` y hace snap en la fila 11 (paso 4) |
+| Fantasma liberado desde y fraccional atraviesa paredes y sale del tablero | Ídem: la salida usa movimiento propio con snap, sin `canMove` ni bloque de alineación |
 | Solapamiento visual entre fantasmas de la misma columna         | Amplitud de rebote ±0,25 mantiene mínimo 0,5 celdas de separación |
 
 ## What is **not** in this spec

@@ -183,17 +183,24 @@ function moveGhost( game, g ) {
   const grid = game.grid;
   const width = grid[ 0 ].length;
 
+  // Salida de la pen: sube desde cualquier y (fraccional inclusive) sin
+  // depender de alineacion. El trayecto pen->fila 11 es siempre
+  // transitable para fantasmas, por eso no se consulta canMove.
+  if ( g.exiting ) {
+    g.y -= g.speed;
+    if ( g.y <= 11 ) {
+      g.y = 11; // snap: retoma la IA alineado en la fila 11
+      g.x = Math.round( g.x );
+      g.exiting = false;
+    }
+    return;
+  }
+
   if ( aligned( g.x ) && aligned( g.y ) ) {
     g.x = Math.round( g.x );
     g.y = Math.round( g.y );
 
-    if ( g.exiting && g.y <= 11 ) g.exiting = false;
-
-    if ( g.exiting ) {
-      g.dir = 'up';
-    } else {
-      decideGhost( game, g );
-    }
+    decideGhost( game, g );
     if ( !canMove( grid, g.x, g.y, g.dir, 'ghost' ) ) return;
   }
 
@@ -249,6 +256,7 @@ function update( game ) {
     if ( !g.released && game.releaseClock >= g.releaseDelay ) {
       g.released = true;
       g.exiting = true;
+      g.dir = 'up';
     }
   }
 
