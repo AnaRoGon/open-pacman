@@ -12,6 +12,7 @@ const OPPOSITE = { left: 'right', right: 'left', up: 'down', down: 'up' };
 
 const PACMAN_SPEED = 0.125; // 1/8 celda/frame -> alinea cada 8 frames
 const GHOST_SPEED = 0.1;    // 1/10 celda/frame
+const FRIGHTENED_SPEED = 0.075; // 75% de GHOST_SPEED
 const IDLE_SPEED = 0.02;    // rebote de espera en la pen (ciclo ~0.85 s)
 
 // Crea una partida nueva. Copia MAZE (pristino) a game.grid para poder comer
@@ -47,6 +48,7 @@ function createGame() {
       releaseDelay: g.releaseDelay,
       released: false,
       exiting: false,
+      returning: false, // true = es ojos volviendo a la pen
       wpIndex: 0,
     } ) ),
     releaseClock: 0,
@@ -153,6 +155,13 @@ function decideGhost( game, g ) {
   // Sin salida (callejon): permitir el giro de 180.
   const choices = options.length ? options : [ '' + OPPOSITE[ g.dir ] ];
 
+  // Frightened: huir de Pac-Man (maximizar distancia), como el shy cerca.
+  if ( game.frightenedTimer > 0 && !g.returning ) {
+    const target = { x: Math.round( p.x ), y: Math.round( p.y ) };
+    g.dir = greedyDir( choices, g, target, false );
+    return;
+  }
+
   let target;
   switch ( g.kind ) {
     case 'chaser':
@@ -214,9 +223,13 @@ function moveGhost( game, g ) {
     if ( !canMove( grid, g.x, g.y, g.dir, 'ghost' ) ) return;
   }
 
+  // Frightened: velocidad reducida (no aplica a ojos volviendo).
+  const frightened = game.frightenedTimer > 0 && !g.returning;
+  const speed = frightened ? FRIGHTENED_SPEED : g.speed;
+
   const d = DIRS[ g.dir ];
-  g.x += d.x * g.speed;
-  g.y += d.y * g.speed;
+  g.x += d.x * speed;
+  g.y += d.y * speed;
   wrapTunnel( g, width );
 }
 
@@ -261,6 +274,7 @@ function collides( a, b ) {
 
 function update( game ) {
   if ( game.state === 'playing' ) game.releaseClock++;
+  if ( game.state === 'playing' && game.frightenedTimer > 0 ) game.frightenedTimer--;
 
   for ( const g of game.ghosts ) {
     if ( !g.released && game.releaseClock >= g.releaseDelay ) {
