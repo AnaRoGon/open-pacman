@@ -1,6 +1,6 @@
 # SPEC 02 — Salida animada de los fantasmas de la pen
 
-> **Estado:** Approved
+> **Estado:** Implementado
 > **Depende on:** SPEC 01
 > **Fecha:** 2026-08-21
 > **Objetivo:** Los fantasmas esperan dentro de la pen rebotando verticalmente en lugar de quedarse congelados, y al ser liberados suben por la puerta hacia el laberinto.
@@ -52,13 +52,13 @@ Todos los pasos en `src/js/game.js`:
 
 ## Acceptance criteria
 
-- [ ] Desde el primer frame de juego, los 4 fantasmas se mueven (rebotan) dentro de la pen; ninguno queda inmóvil.
-- [ ] Ningún fantasma en espera atraviesa la puerta ni sale de la pen antes de cumplirse su `releaseDelay`.
-- [ ] Fantasmas que comparten columna (filas 14 y 15 en cols 13-14) nunca se solapan visualmente durante el rebote.
-- [ ] Los fantasmas se liberan a los 0, 2, 4 y 6 segundos, suben por las columnas 13-14 y retoman su IA al superar la fila 11.
-- [ ] Tras perder una vida, los fantasmas regresan a la pen y rebotan durante la espera con los mismos delays.
-- [ ] Pac-Man no puede entrar a la pen ni colisionar con fantasmas que esperan adentro.
-- [ ] Una partida completa (ganar o perder) no produce errores en consola.
+- [x] Desde el primer frame de juego, los 4 fantasmas se mueven (rebotan) dentro de la pen; ninguno queda inmóvil.
+- [x] Ningún fantasma en espera atraviesa la puerta ni sale de la pen antes de cumplirse su `releaseDelay`.
+- [x] Fantasmas que comparten columna (filas 14 y 15 en cols 13-14) nunca se solapan visualmente durante el rebote.
+- [x] Los fantasmas se liberan a los 0, 2, 4 y 6 segundos, suben por las columnas 13-14 y retoman su IA al superar la fila 11.
+- [x] Tras perder una vida, los fantasmas regresan a la pen y rebotan durante la espera con los mismos delays.
+- [x] Pac-Man no puede entrar a la pen ni colisionar con fantasmas que esperan adentro.
+- [x] Una partida completa (ganar o perder) no produce errores en consola.
 
 ## Decisions
 
@@ -72,11 +72,11 @@ Todos los pasos en `src/js/game.js`:
 
 ## Risks
 
-| Riesgo                                                          | Mitigación                                                        |
-| --------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Fantasma liberado desde y fraccional queda esperando alineación | La salida no depende de alineación: `moveGhost` sube desde cualquier `y` y hace snap en la fila 11 (paso 4) |
-| Fantasma liberado desde y fraccional atraviesa paredes y sale del tablero | Ídem: la salida usa movimiento propio con snap, sin `canMove` ni bloque de alineación |
-| Solapamiento visual entre fantasmas de la misma columna         | Amplitud de rebote ±0,25 mantiene mínimo 0,5 celdas de separación |
+| Riesgo                                                                    | Mitigación                                                                                                  |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Fantasma liberado desde y fraccional queda esperando alineación           | La salida no depende de alineación: `moveGhost` sube desde cualquier `y` y hace snap en la fila 11 (paso 4) |
+| Fantasma liberado desde y fraccional atraviesa paredes y sale del tablero | Ídem: la salida usa movimiento propio con snap, sin `canMove` ni bloque de alineación                       |
+| Solapamiento visual entre fantasmas de la misma columna                   | Amplitud de rebote ±0,25 mantiene mínimo 0,5 celdas de separación                                           |
 
 ## What is **not** in this spec
 
