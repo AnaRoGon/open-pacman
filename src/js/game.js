@@ -272,6 +272,7 @@ function moveGhost( game, g ) {
   const d = DIRS[ g.dir ];
   g.x += d.x * speed;
   g.y += d.y * speed;
+  snapToGrid( g, speed ); // antes del wrap: un snap al borde derecho cae en el wrap
   wrapTunnel( g, width );
 }
 
