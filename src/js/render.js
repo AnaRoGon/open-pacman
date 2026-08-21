@@ -1,10 +1,8 @@
 // render.js
 // Dibujo arcade sobre canvas. Usa game.grid (no MAZE) para reflejar dots comidos.
+// Consume la global getTheme() (theme.js): todos los colores salen de la paleta activa.
 
 const TILE = 20;
-const WALL_COLOR = '#2121ff';
-const DOOR_COLOR = '#ffb8ff';
-const DOT_COLOR = '#ffb897';
 
 function cellCenter( x, y ) {
   return { cx: x * TILE + TILE / 2, cy: y * TILE + TILE / 2 };
@@ -12,10 +10,10 @@ function cellCenter( x, y ) {
 
 // Paredes estilo arcade: lineas finas redondeadas que conectan los centros
 // de celdas-pared adyacentes. Produce el trazado continuo del original.
-function drawWalls( ctx, grid ) {
+function drawWalls( ctx, grid, theme ) {
   const H = grid.length;
   const W = grid[ 0 ].length;
-  ctx.strokeStyle = WALL_COLOR;
+  ctx.strokeStyle = theme.wall;
   ctx.lineWidth = 2.5;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -48,10 +46,10 @@ function drawWalls( ctx, grid ) {
   ctx.stroke();
 }
 
-function drawDoor( ctx, grid ) {
+function drawDoor( ctx, grid, theme ) {
   const H = grid.length;
   const W = grid[ 0 ].length;
-  ctx.strokeStyle = DOOR_COLOR;
+  ctx.strokeStyle = theme.door;
   ctx.lineWidth = 3;
   ctx.beginPath();
   for ( let y = 0; y < H; y++ ) {
@@ -66,8 +64,8 @@ function drawDoor( ctx, grid ) {
   ctx.stroke();
 }
 
-function drawDots( ctx, grid ) {
-  ctx.fillStyle = DOT_COLOR;
+function drawDots( ctx, grid, theme ) {
+  ctx.fillStyle = theme.dot;
   for ( let y = 0; y < grid.length; y++ ) {
     for ( let x = 0; x < grid[ 0 ].length; x++ ) {
       if ( grid[ y ][ x ] !== 2 ) continue;
@@ -95,8 +93,8 @@ function drawStar( ctx, cx, cy, outerR, innerR, rot ) {
 }
 
 // Power pellets (tile 4): estrella dorada rotando y parpadeante.
-function drawPowerPellets( ctx, grid, frame ) {
-  ctx.fillStyle = '#ffd700';
+function drawPowerPellets( ctx, grid, frame, theme ) {
+  ctx.fillStyle = theme.pellet;
   for ( let y = 0; y < grid.length; y++ ) {
     for ( let x = 0; x < grid[ 0 ].length; x++ ) {
       if ( grid[ y ][ x ] !== 4 ) continue;
@@ -107,7 +105,7 @@ function drawPowerPellets( ctx, grid, frame ) {
   }
 }
 
-function drawPacman( ctx, p, frame ) {
+function drawPacman( ctx, p, frame, theme ) {
   const { cx, cy } = cellCenter( p.x, p.y );
   let rot = 0;
   if ( p.dir === 'right' ) rot = 0;
@@ -118,7 +116,7 @@ function drawPacman( ctx, p, frame ) {
   // Boca animada: abre/cierra con el frame.
   const open = ( Math.sin( frame * 0.3 ) * 0.5 + 0.5 ) * 0.28 + 0.02;
 
-  ctx.fillStyle = '#ffff00';
+  ctx.fillStyle = theme.pacman;
   ctx.beginPath();
   ctx.moveTo( cx, cy );
   ctx.arc( cx, cy, TILE / 2 - 1, rot + open * Math.PI, rot - open * Math.PI );
@@ -153,37 +151,37 @@ function drawGhost( ctx, g, color, showBody = true ) {
   const ex = dir.x * 1.6;
   const ey = dir.y * 1.6;
   for ( const off of [ -3.5, 3.5 ] ) {
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = GHOST_EYE_WHITE;
     ctx.beginPath();
     ctx.arc( cx + off, cy - 1, 3, 0, Math.PI * 2 );
     ctx.fill();
-    ctx.fillStyle = '#0000bb';
+    ctx.fillStyle = GHOST_EYE_PUPIL;
     ctx.beginPath();
     ctx.arc( cx + off + ex, cy - 1 + ey, 1.5, 0, Math.PI * 2 );
     ctx.fill();
   }
 }
 
-function drawHUD( ctx, game, W ) {
-  ctx.fillStyle = '#fff';
+function drawHUD( ctx, game, W, theme ) {
+  ctx.fillStyle = theme.hud;
   ctx.font = '14px "Courier New", monospace';
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
-  ctx.fillText( 'SCORE ' + game.score, 8, 4 );
+  ctx.fillText( 'SCORE ' + game.score, 8, 8 );
   ctx.textAlign = 'right';
-  ctx.fillText( 'VIDAS ' + game.lives, W * TILE - 8, 4 );
+  ctx.fillText( 'VIDAS ' + game.lives, W * TILE - 8, 8 );
 }
 
-const GHOST_COLOR_BY_KIND = {
-  chaser: '#ff0000',
-  ambusher: '#ffb8ff',
-  patrol: '#00ffff',
-  shy: '#ffb852',
-};
+// Offset vertical del laberinto: deja una franja superior para el HUD
+// (28 px) sin superponerlo con la pared superior del maze.
+const HUD_MARGIN = 28;
 
-// Popups flotantes de puntaje (texto blanco, ttl decrece en update).
-function drawPopups( ctx, popups ) {
-  ctx.fillStyle = '#fff';
+const GHOST_EYE_WHITE = '#fff';
+const GHOST_EYE_PUPIL = '#0000bb';
+
+// Popups flotantes de puntaje (texto con color de paleta, ttl decrece en update).
+function drawPopups( ctx, popups, theme ) {
+  ctx.fillStyle = theme.popup;
   ctx.font = 'bold 12px "Courier New", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -197,26 +195,32 @@ function draw( ctx, game, frame ) {
   const grid = game.grid;
   const W = grid[ 0 ].length;
   const H = grid.length;
+  const theme = getTheme();
 
-  ctx.fillStyle = '#000';
-  ctx.fillRect( 0, 0, W * TILE, H * TILE );
+  ctx.fillStyle = theme.background;
+  ctx.fillRect( 0, 0, W * TILE, H * TILE + HUD_MARGIN );
 
-  drawWalls( ctx, grid );
-  drawDoor( ctx, grid );
-  drawDots( ctx, grid );
-  drawPowerPellets( ctx, grid, frame );
-  drawPacman( ctx, game.pacman, frame );
+  // El laberinto se dibuja desplazado hacia abajo para dejar sitio al HUD.
+  ctx.save();
+  ctx.translate( 0, HUD_MARGIN );
+
+  drawWalls( ctx, grid, theme );
+  drawDoor( ctx, grid, theme );
+  drawDots( ctx, grid, theme );
+  drawPowerPellets( ctx, grid, frame, theme );
+  drawPacman( ctx, game.pacman, frame, theme );
   game.ghosts.forEach( ( g ) => {
     if ( g.returning ) {
       drawGhost( ctx, g, '', false ); // ojos sin cuerpo
     } else if ( game.frightenedTimer > 0 ) {
-      drawGhost( ctx, g, '#2121de' ); // frightened: azul
+      drawGhost( ctx, g, theme.frightened ); // frightened
     } else {
-      drawGhost( ctx, g, GHOST_COLOR_BY_KIND[ g.kind ] || '#ff0000' );
+      drawGhost( ctx, g, theme[ g.kind ] || theme.chaser );
     }
   } );
-  drawPopups( ctx, game.popups );
-  drawHUD( ctx, game, W );
+  drawPopups( ctx, game.popups, theme );
+  ctx.restore();
+  drawHUD( ctx, game, W, theme );
 }
 
 window.draw = draw;
