@@ -64,8 +64,10 @@ function aligned( v ) {
 }
 
 // Snap defensivo: redondea cada eje al entero mas cercano cuando la
-// distancia fraccional es <= tol (velocidad del paso). Recaptura la
-// alineacion perdida por velocidades que no dividen 1 (p. ej. 0.075).
+// distancia fraccional es <= tol. Recaptura la alineacion perdida por
+// velocidades que no dividen 1 (p. ej. 0.075).
+// tol debe ser < speed: con tol = speed un fantasma alineado que da un paso
+// queda a exactamente speed del entero y el snap lo devuelve, congelandolo.
 function snapToGrid( g, tol ) {
   if ( Math.abs( g.x - Math.round( g.x ) ) <= tol ) g.x = Math.round( g.x );
   if ( Math.abs( g.y - Math.round( g.y ) ) <= tol ) g.y = Math.round( g.y );
@@ -232,7 +234,7 @@ function moveGhost( game, g ) {
     const d = DIRS[ g.dir ];
     g.x += d.x * EYES_SPEED;
     g.y += d.y * EYES_SPEED;
-    snapToGrid( g, EYES_SPEED ); // defensivo: recaptura alineacion si cambian velocidad/origen
+    snapToGrid( g, EYES_SPEED / 2 ); // defensivo: recaptura alineacion si cambian velocidad/origen
     wrapTunnel( g, width );
 
     // Llego al centro de la pen: revive y reutiliza la salida de la pen.
@@ -273,7 +275,7 @@ function moveGhost( game, g ) {
   const d = DIRS[ g.dir ];
   g.x += d.x * speed;
   g.y += d.y * speed;
-  snapToGrid( g, speed ); // antes del wrap: un snap al borde derecho cae en el wrap
+  snapToGrid( g, speed / 2 ); // tol < speed: evita deshacer el paso recien dado
   wrapTunnel( g, width );
 }
 
