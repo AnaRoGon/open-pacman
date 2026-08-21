@@ -313,6 +313,9 @@ function update( game ) {
   if ( game.state === 'playing' ) game.releaseClock++;
   if ( game.state === 'playing' && game.frightenedTimer > 0 ) game.frightenedTimer--;
 
+  // Popups flotantes: ttl decrece y expira en 0.
+  game.popups = game.popups.filter( ( pop ) => --pop.ttl > 0 );
+
   for ( const g of game.ghosts ) {
     if ( !g.released && game.releaseClock >= g.releaseDelay ) {
       g.released = true;

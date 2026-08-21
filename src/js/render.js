@@ -126,7 +126,7 @@ function drawPacman( ctx, p, frame ) {
   ctx.fill();
 }
 
-function drawGhost( ctx, g, color ) {
+function drawGhost( ctx, g, color, showBody = true ) {
   const { cx, cy } = cellCenter( g.x, g.y );
   const r = TILE / 2 - 1;
   const top = cy - r;
@@ -134,17 +134,19 @@ function drawGhost( ctx, g, color ) {
   const left = cx - r;
   const right = cx + r;
 
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc( cx, cy - 1, r, Math.PI, 0, false ); // cabeza
-  ctx.lineTo( right, bottom );
-  // falda ondulada (3 picos)
-  ctx.lineTo( right - r * 0.66, bottom - 4 );
-  ctx.lineTo( cx, bottom );
-  ctx.lineTo( left + r * 0.66, bottom - 4 );
-  ctx.lineTo( left, bottom );
-  ctx.closePath();
-  ctx.fill();
+  if ( showBody ) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc( cx, cy - 1, r, Math.PI, 0, false ); // cabeza
+    ctx.lineTo( right, bottom );
+    // falda ondulada (3 picos)
+    ctx.lineTo( right - r * 0.66, bottom - 4 );
+    ctx.lineTo( cx, bottom );
+    ctx.lineTo( left + r * 0.66, bottom - 4 );
+    ctx.lineTo( left, bottom );
+    ctx.closePath();
+    ctx.fill();
+  }
 
   // ojos mirando segun direccion
   const dir = DIRS[ g.dir ] || { x: 0, y: 0 };
@@ -179,6 +181,18 @@ const GHOST_COLOR_BY_KIND = {
   shy: '#ffb852',
 };
 
+// Popups flotantes de puntaje (texto blanco, ttl decrece en update).
+function drawPopups( ctx, popups ) {
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 12px "Courier New", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for ( const pop of popups ) {
+    const { cx, cy } = cellCenter( pop.x, pop.y );
+    ctx.fillText( pop.text, cx, cy );
+  }
+}
+
 function draw( ctx, game, frame ) {
   const grid = game.grid;
   const W = grid[ 0 ].length;
@@ -192,7 +206,16 @@ function draw( ctx, game, frame ) {
   drawDots( ctx, grid );
   drawPowerPellets( ctx, grid, frame );
   drawPacman( ctx, game.pacman, frame );
-  game.ghosts.forEach( ( g ) => drawGhost( ctx, g, GHOST_COLOR_BY_KIND[ g.kind ] || '#ff0000' ) );
+  game.ghosts.forEach( ( g ) => {
+    if ( g.returning ) {
+      drawGhost( ctx, g, '', false ); // ojos sin cuerpo
+    } else if ( game.frightenedTimer > 0 ) {
+      drawGhost( ctx, g, '#2121de' ); // frightened: azul
+    } else {
+      drawGhost( ctx, g, GHOST_COLOR_BY_KIND[ g.kind ] || '#ff0000' );
+    }
+  } );
+  drawPopups( ctx, game.popups );
   drawHUD( ctx, game, W );
 }
 
